@@ -12,6 +12,8 @@
 
 **Track daily routines, activity and personal goals on a server you control.**
 
+[![HabitVault CI](https://github.com/mskian/habitvault/actions/workflows/ci.yml/badge.svg)](https://github.com/mskian/habitvault/actions/workflows/ci.yml)  
+
 HabitVault is a single-owner web app. Open it on your phone or computer, record what you did and see how your habits change over time. Each installation has its own account and SQLite database.
 
 [Quick start](#quick-start) · [Docker](#docker-on-linux) · [Operations](#operations) · [API](#api-reference) · [Privacy](POLICY.md) · [Security](SECURITY.md) · [Build prompt](prompt/prompt.md) . [How it works?](FLOW.md)
