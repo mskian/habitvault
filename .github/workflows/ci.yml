@@ -1,0 +1,40 @@
+name: HabitVault CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: habitvault-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.x'
+          check-latest: true
+          package-manager-cache: false
+      - name: Allow the latest pnpm in this temporary checkout
+        run: npm pkg delete packageManager
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: latest
+          run_install: false
+      - name: Show tool versions
+        run: |
+          node --version
+          pnpm --version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm run typecheck
+      - run: pnpm run build
