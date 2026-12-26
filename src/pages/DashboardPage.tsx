@@ -1,10 +1,10 @@
+import { RoutineCard } from "../components/RoutineCard";
+import "../styles/dashboard.css";
 import { InstallApp } from "../components/Pwa";
 import { useFlash, useNotice } from "../lib/feedback";
 import {
   amount,
-  steps,
   km,
-  daysText,
   progress,
   validAmount,
 } from "../lib/metrics";
@@ -32,24 +32,19 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  Flame,
   Footprints,
   Loader2,
   Minus,
-  MoonStar,
   Plus,
   RefreshCw,
   RotateCcw,
   Route,
   Save,
   Sparkles,
-  Sunrise,
   Trash2,
   TrendingUp,
   Trophy,
   WifiOff,
-  X,
   Zap,
 } from "lucide-react";
 import { apiFetch, ApiError } from "../lib/api";
@@ -57,8 +52,6 @@ import {
   addDays,
   formatClockLabel,
   formatDisplayDate,
-  formatTime12h,
-  getCurrentTimeHHMM,
   getGreeting,
   getTodayIST,
 } from "../lib/date";
@@ -206,7 +199,7 @@ const NumberHabitControls: React.FC<NumberHabitControlsProps> = ({
             e.currentTarget.blur();
           }
         }}
-        className="hv-input w-28 rounded-lg px-2 py-1 text-center text-base sm:text-sm font-bold tabular-nums"
+        className="hv-input w-24 grow rounded-lg px-2 py-1 text-center text-base sm:text-sm font-bold tabular-nums"
         aria-label={`${habit.name} value`}
       />
       <button
@@ -234,7 +227,7 @@ const NumberHabitControls: React.FC<NumberHabitControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onClear}
-          title="Reset today's value"
+          title="Reset this value"
           aria-label={`Reset ${habit.name}`}
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-default)] text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer disabled:opacity-40"
         >
@@ -882,9 +875,6 @@ export const DashboardPage: React.FC = () => {
       step: 0.1,
       bumps: [-0.5, 0.5, 1],
       icon: Footprints,
-      accentText: "text-emerald-600 dark:text-emerald-400",
-      accentBg: "bg-emerald-500/12 ring-1 ring-emerald-500/25",
-      barColor: "bg-emerald-500",
       inputMode: "decimal" as const,
     },
     {
@@ -897,9 +887,6 @@ export const DashboardPage: React.FC = () => {
       step: 0.1,
       bumps: [-0.5, 0.5, 1],
       icon: Zap,
-      accentText: "text-amber-600 dark:text-amber-400",
-      accentBg: "bg-amber-500/12 ring-1 ring-amber-500/25",
-      barColor: "bg-amber-500",
       inputMode: "decimal" as const,
     },
     {
@@ -912,9 +899,6 @@ export const DashboardPage: React.FC = () => {
       step: 0.5,
       bumps: [-1, 1, 5],
       icon: Bike,
-      accentText: "text-sky-600 dark:text-sky-400",
-      accentBg: "bg-sky-500/12 ring-1 ring-sky-500/25",
-      barColor: "bg-sky-500",
       inputMode: "decimal" as const,
     },
     {
@@ -927,33 +911,26 @@ export const DashboardPage: React.FC = () => {
       step: 100,
       bumps: [-500, 500, 1000],
       icon: Activity,
-      accentText: "text-violet-600 dark:text-violet-400",
-      accentBg: "bg-violet-500/12 ring-1 ring-violet-500/25",
-      barColor: "bg-violet-500",
       inputMode: "numeric" as const,
     },
   ];
 
-  const showSideCard =
-    settings.show_streaks ||
-    (settings.show_weekly_progress && summary.weeklyGoal > 0);
-
   return (
-    <div className="space-y-5 sm:space-y-6 [overflow-wrap:anywhere]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="hv-dashboard min-w-0 space-y-6 sm:space-y-7 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1 min-w-0">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            {greeting}
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            {selectedDate === todayStr ? greeting : "Daily overview"}
           </h2>
           <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
             <CalendarDays className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{formatDisplayDate(selectedDate)}</span>
             {selectedDate === todayStr ? (
-              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 Today · IST
               </span>
             ) : (
-              <span className="rounded-full bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+              <span className="rounded-full bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--text-muted)]">
                 IST
               </span>
             )}
@@ -1012,7 +989,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => dayQuery.refetch()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 dark:bg-emerald-400 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Reload day
@@ -1020,165 +997,122 @@ export const DashboardPage: React.FC = () => {
         </div>
       ) : null}
 
-      <div className={`grid gap-4 ${showSideCard ? "lg:grid-cols-3" : ""}`}>
-        <div
-          className={`hv-hero min-w-0 flex flex-col sm:flex-row items-center gap-5 ${
-            showSideCard ? "lg:col-span-2" : ""
-          }`}
-        >
+      <section
+        className="grid gap-4 lg:grid-cols-[1.25fr_1fr]"
+        aria-label="Day summary"
+      >
+        <div className="dash-summary hv-card flex flex-wrap items-center justify-center gap-5 rounded-3xl p-5 sm:p-6">
           <ProgressRing
             percent={summary.stepsPct}
-            size={130}
+            size={128}
             strokeWidth={11}
-            label={`${Math.round(summary.stepsPct)}%`}
-            sublabel="Steps"
+            label={summary.stepsPct + "%"}
+            sublabel="Step goal"
           />
-
-          <div className="flex-1 w-full min-w-0 space-y-3.5 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/25">
-                <Trophy className="h-3.5 w-3.5 shrink-0" />
+          <div className="min-w-0 grow basis-48 space-y-2 text-center sm:text-left">
+            <p className="text-sm font-semibold text-[var(--text-secondary)]">
+              Daily steps
+            </p>
+            <p className="text-4xl font-bold tracking-tight tabular-nums">
+              {amount(form.steps, "", true)}{" "}
+              <span className="text-base font-medium text-[var(--text-secondary)]">
+                of {amount(summary.stepsGoal, "", true)}
+              </span>
+            </p>
+            <p className="text-sm font-semibold text-violet-900 dark:text-violet-200">
+              {summary.stepsRemaining
+                ? amount(summary.stepsRemaining, "steps", true) + " to go"
+                : "Step goal reached!"}
+            </p>
+          </div>
+          <div className="w-full border-t border-slate-500/30 pt-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <Trophy
+                  size={18}
+                  className="text-violet-800 dark:text-violet-200"
+                />
+                Daily score
+              </span>
+              <strong>
                 {summary.achievedCount} of {summary.totalChecks} done ·{" "}
                 {summary.achievementPct}%
-              </span>
-              {summary.stepsRemaining === 0 ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/12 px-2.5 py-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
-                  <Sparkles className="h-3 w-3 shrink-0" /> Goal hit
-                </span>
-              ) : null}
+              </strong>
             </div>
-
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
-                <span title={amount(form.steps, "steps", true)}>
-                  {amount(
-                    form.steps,
-                    "",
-                    form.steps !== summary.stepsGoal &&
-                      amount(form.steps) === amount(summary.stepsGoal),
-                  )}
-                </span>
-                <span className="ml-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)]">
-                  {" "}
-                  of {steps(summary.stepsGoal)}
-                </span>
-              </div>
-              {summary.stepsRemaining > 0 ? (
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  {steps(summary.stepsRemaining)} to reach your goal
-                </p>
-              ) : null}
+            <div className="h-2 rounded-full bg-slate-300 dark:bg-slate-600">
+              <div
+                className="h-full rounded-full bg-violet-600 dark:bg-violet-300"
+                style={{ width: summary.achievementPct + "%" }}
+              />
             </div>
-
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.4rem),1fr))] gap-2 max-[380px]:[&>:last-child:nth-child(3)]:col-span-full">
-              {sports !== 0 && (
-                <div className="hv-stat">
-                  <span>
-                    <Route size={15} />
-                    Distance
-                  </span>
-                  <strong title={amount(summary.totalKm, "km", true)}>
-                    {km(summary.totalKm)}
-                  </strong>
-                </div>
-              )}
-              {sports !== 0 && settings.show_weekly_progress && (
-                <div className="hv-stat">
-                  <span>
-                    <TrendingUp size={15} />
-                    Last 7 days
-                  </span>
-                  <strong title={amount(summary.weeklyKm, "km", true)}>
-                    {km(summary.weeklyKm)}
-                  </strong>
-                </div>
-              )}
-              <div className="hv-stat">
-                <span>
-                  <CheckCircle2 size={15} />
-                  Habits
-                </span>
-                <strong>
-                  {summary.completedHabits} of {customHabits.length}
-                </strong>
-              </div>
-            </div>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Includes steps, active goals, routines and habits.
+            </p>
           </div>
         </div>
-
-        {showSideCard ? (
-          <div className="hv-card min-w-0 rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-            {settings.show_streaks ? (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/12 to-amber-500/5 p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between text-amber-700 dark:text-amber-300">
-                    <Sunrise className="h-4 w-4" />
-                    <Flame className="h-4 w-4" />
-                  </div>
-                  <div className="text-lg font-bold tabular-nums text-[var(--text-primary)]">
-                    {daysText(dayQuery.data?.morningStreak ?? 0)}
-                  </div>
-                  <div className="text-xs font-medium text-[var(--text-secondary)]">
-                    Wake Streak
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-500/12 to-indigo-500/5 p-3.5 space-y-1.5">
-                  <div className="flex items-center justify-between text-indigo-700 dark:text-indigo-300">
-                    <MoonStar className="h-4 w-4" />
-                    <CheckCircle2 className="h-4 w-4" />
-                  </div>
-                  <div className="text-lg font-bold tabular-nums text-[var(--text-primary)]">
-                    {daysText(dayQuery.data?.nightStreak ?? 0)}
-                  </div>
-                  <div className="text-xs font-medium text-[var(--text-secondary)]">
-                    Sleep Streak
-                  </div>
-                </div>
+        <div className="hv-card grid content-center gap-4 rounded-3xl p-5 sm:p-6">
+          {sports !== 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-3 font-semibold">
+                <span className="grid size-10 place-items-center rounded-2xl bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-200">
+                  <Route size={21} />
+                </span>
+                Distance
+              </span>
+              <strong className="text-xl">{km(summary.totalKm)}</strong>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-3 font-semibold">
+              <span className="grid size-10 place-items-center rounded-2xl bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200">
+                <CheckCircle2 size={21} />
+              </span>
+              Habits done
+            </span>
+            <strong className="text-xl">
+              {summary.completedHabits} of {customHabits.length}
+            </strong>
+          </div>
+          {!!sports && settings.show_weekly_progress && (
+            <div className="space-y-2 border-t border-[var(--border-default)] pt-4">
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)]">
+                <TrendingUp size={18} />
+                Last 7 days
+              </span>
+              <div className="flex flex-wrap justify-between gap-2 font-bold">
+                <span>
+                  {km(summary.weeklyKm)}
+                  {summary.weeklyGoal > 0 && " of " + km(summary.weeklyGoal)}
+                </span>
+                {summary.weeklyGoal > 0 && <span>{summary.weeklyPct}%</span>}
               </div>
-            ) : null}
-
-            {settings.show_weekly_progress && summary.weeklyGoal > 0 ? (
-              <div className="space-y-2">
-                <div className="flex flex-wrap gap-1 items-center justify-between text-xs font-medium text-[var(--text-secondary)]">
-                  <span>Weekly goal · {km(summary.weeklyGoal)}</span>
-                  <span className="tabular-nums font-semibold text-[var(--text-primary)]">
-                    {summary.weeklyPct}%
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
+              {summary.weeklyGoal > 0 && (
+                <div className="h-2 rounded-full bg-[var(--ring-track)]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-500 transition-[width] duration-500"
-                    style={{ width: `${summary.weeklyPct}%` }}
+                    className="h-full rounded-full bg-emerald-700 dark:bg-emerald-400"
+                    style={{ width: summary.weeklyPct + "%" }}
                   />
                 </div>
-                <div className="flex flex-wrap gap-2 items-center justify-between pt-1 text-xs text-[var(--text-secondary)] tabular-nums">
-                  <span className="inline-flex items-center gap-1">
-                    <Sunrise className="h-3 w-3 text-amber-500" />
-                    {formatTime12h(goals?.target_morning_time || "06:00")}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MoonStar className="h-3 w-3 text-indigo-500" />
-                    {formatTime12h(goals?.target_night_time || "22:30")}
-                  </span>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+              )}
+            </div>
+          )}
+          {!sports && (
+            <p className="text-sm text-[var(--text-secondary)]">
+              Distance tracking is off. Choose sports in Goals.
+            </p>
+          )}
+        </div>
+      </section>
 
       <section className="space-y-3">
-        <div className="hv-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+            <h3 className="text-lg font-bold text-[var(--text-primary)]">
               Daily activity
             </h3>
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
-              {autoSaveEnabled
-                ? `Auto-save ${autoSaveDelayMs / 1000}s`
-                : "Manual save"}
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+              {autoSaveEnabled ? `Auto-save on` : "Manual save"}
             </span>
           </div>
 
@@ -1261,7 +1195,7 @@ export const DashboardPage: React.FC = () => {
               disabled={isSaving || controlsDisabled}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
                 isDirty
-                  ? "bg-emerald-600 dark:bg-emerald-500 text-white dark:text-zinc-950 hover:opacity-95 shadow-sm"
+                  ? "bg-emerald-700 dark:bg-emerald-400 text-white dark:text-zinc-950 hover:opacity-95 shadow-sm"
                   : "border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -1290,7 +1224,12 @@ export const DashboardPage: React.FC = () => {
           </div>
         ) : null}
 
-        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]">
+        <p className="text-sm text-[var(--text-secondary)]">
+          {settings.show_quick_bumps
+            ? "Enter your total or use the buttons to adjust it."
+            : "Enter your total for this date."}
+        </p>
+        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
           {activityCards
             .filter(
               (card) =>
@@ -1308,17 +1247,16 @@ export const DashboardPage: React.FC = () => {
               return (
                 <div
                   key={card.key}
+                  data-field={card.key}
                   className="hv-card min-w-0 rounded-2xl p-4 space-y-3 transition hover:border-[var(--border-strong)] hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${card.accentBg} ${card.accentText}`}
-                      >
-                        <Icon className="h-4 w-4" />
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <span className="dash-icon">
+                        <Icon size={21} />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-[var(--text-primary)] [overflow-wrap:anywhere]">
+                        <div className="text-lg font-bold text-[var(--text-primary)] [overflow-wrap:anywhere]">
                           {card.label}
                         </div>
                         <div className="text-xs text-[var(--text-secondary)] [overflow-wrap:anywhere]">
@@ -1338,6 +1276,7 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="relative">
                     <input
+                      placeholder="0"
                       aria-invalid={metricError?.key === card.key}
                       type="text"
                       inputMode={card.inputMode}
@@ -1385,7 +1324,15 @@ export const DashboardPage: React.FC = () => {
                               : card.value >= clampMetric(card.key, 250000))
                           }
                           onClick={() => bumpNumber(card.key, delta)}
-                          className="flex-1 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition cursor-pointer tabular-nums disabled:opacity-50"
+                          aria-label={
+                            card.label +
+                            " " +
+                            (delta > 0 ? "add " : "subtract ") +
+                            Math.abs(delta) +
+                            " " +
+                            card.unit
+                          }
+                          className="dash-bump flex-1 rounded-xl text-sm font-semibold tabular-nums"
                         >
                           {delta > 0 ? `+${amount(delta)}` : delta}
                         </button>
@@ -1405,10 +1352,12 @@ export const DashboardPage: React.FC = () => {
                       <strong>{progress(card.value, card.goal)}%</strong>
                     )}
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
                     <div
                       className={`h-full rounded-full transition-[width] duration-300 ${
-                        goalMet ? "bg-emerald-500" : card.barColor
+                        goalMet
+                          ? "bg-emerald-600 dark:bg-emerald-400"
+                          : "dash-progress"
                       }`}
                       style={{ width: `${pct}%` }}
                     />
@@ -1419,158 +1368,48 @@ export const DashboardPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="hv-card min-w-0 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/25">
-                <Sunrise className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-[var(--text-primary)]">
-                  Morning Wake-Up
-                </div>
-                <div className="text-xs text-[var(--text-secondary)] tabular-nums [overflow-wrap:anywhere]">
-                  {form.morning_wake_time
-                    ? `Logged: ${formatTime12h(form.morning_wake_time)}`
-                    : `Target: ${formatTime12h(goals?.target_morning_time || "06:00")}`}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Picker
-                kind="time"
-                disabled={controlsDisabled}
-                value={form.morning_wake_time}
-                onChange={(value) =>
-                  updateField("morning_wake_time", value, true)
-                }
-                className="hv-input rounded-lg px-2 py-1.5 text-base sm:text-xs font-medium disabled:opacity-60"
-                aria-label="Morning wake time"
-              />
-              <button
-                type="button"
-                disabled={controlsDisabled}
-                onClick={() =>
-                  updateField("morning_wake_time", getCurrentTimeHHMM(), true)
-                }
-                title="Use current IST time"
-                aria-label="Use current morning time"
-                className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
-              >
-                <Clock className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              disabled={controlsDisabled}
-              onClick={() => updateField("morning_wake", true, true)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50 ${
-                form.morning_wake
-                  ? "bg-emerald-600 dark:bg-emerald-500 text-white dark:text-zinc-950 shadow-sm"
-                  : "border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Check className="h-4 w-4" /> Yes
-            </button>
-            <button
-              type="button"
-              disabled={controlsDisabled}
-              onClick={() => updateField("morning_wake", false, true)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50 ${
-                !form.morning_wake
-                  ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/35"
-                  : "border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <X className="h-4 w-4" /> No
-            </button>
-          </div>
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-lg font-bold">Daily routines</h3>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Switch on to check in. Recording a time is optional.
+          </p>
         </div>
-
-        <div className="hv-card min-w-0 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/25">
-                <MoonStar className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-[var(--text-primary)]">
-                  Night Routine / Sleep
-                </div>
-                <div className="text-xs text-[var(--text-secondary)] tabular-nums [overflow-wrap:anywhere]">
-                  {form.night_sleep_time
-                    ? `Logged: ${formatTime12h(form.night_sleep_time)}`
-                    : `Target: ${formatTime12h(goals?.target_night_time || "22:30")}`}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Picker
-                kind="time"
-                disabled={controlsDisabled}
-                value={form.night_sleep_time}
-                onChange={(value) =>
-                  updateField("night_sleep_time", value, true)
-                }
-                className="hv-input rounded-lg px-2 py-1.5 text-base sm:text-xs font-medium disabled:opacity-60"
-                aria-label="Night sleep time"
-              />
-              <button
-                type="button"
-                disabled={controlsDisabled}
-                onClick={() =>
-                  updateField("night_sleep_time", getCurrentTimeHHMM(), true)
-                }
-                title="Use current IST time"
-                aria-label="Use current night time"
-                className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
-              >
-                <Clock className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              disabled={controlsDisabled}
-              onClick={() => updateField("night_wake", true, true)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50 ${
-                form.night_wake
-                  ? "bg-indigo-600 dark:bg-indigo-500 text-white shadow-sm"
-                  : "border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Check className="h-4 w-4" /> Yes
-            </button>
-            <button
-              type="button"
-              disabled={controlsDisabled}
-              onClick={() => updateField("night_wake", false, true)}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50 ${
-                !form.night_wake
-                  ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 ring-1 ring-rose-500/35"
-                  : "border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <X className="h-4 w-4" /> No
-            </button>
-          </div>
+        <div key={selectedDate} className="grid gap-4 sm:grid-cols-2">
+          <RoutineCard
+            morning
+            checked={form.morning_wake}
+            value={form.morning_wake_time}
+            goal={goals?.target_morning_time || "06:00"}
+            disabled={controlsDisabled}
+            today={selectedDate === todayStr}
+            streak={
+              settings.show_streaks ? dayQuery.data?.morningStreak : undefined
+            }
+            onToggle={(v) => updateField("morning_wake", v, true)}
+            onTime={(v) => updateField("morning_wake_time", v, true)}
+          />
+          <RoutineCard
+            checked={form.night_wake}
+            value={form.night_sleep_time}
+            goal={goals?.target_night_time || "22:30"}
+            disabled={controlsDisabled}
+            today={selectedDate === todayStr}
+            streak={
+              settings.show_streaks ? dayQuery.data?.nightStreak : undefined
+            }
+            onToggle={(v) => updateField("night_wake", v, true)}
+            onTime={(v) => updateField("night_sleep_time", v, true)}
+          />
         </div>
       </section>
 
       <section className="hv-card rounded-3xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-              Custom Habits
+              My habits
               <span className="rounded-full bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
                 {summary.completedHabits}/{customHabits.length}
               </span>
@@ -1583,7 +1422,7 @@ export const DashboardPage: React.FC = () => {
             to="/habits"
             className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition"
           >
-            <Plus className="h-3.5 w-3.5" /> Add / Templates
+            <Plus className="h-3.5 w-3.5" /> Manage habits
           </Link>
         </div>
 
@@ -1608,9 +1447,9 @@ export const DashboardPage: React.FC = () => {
             </p>
             <Link
               to="/habits"
-              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-950"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 dark:bg-emerald-400 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-950"
             >
-              <Plus className="h-3.5 w-3.5" /> Browse Templates
+              <Plus className="h-3.5 w-3.5" /> Browse templates
             </Link>
           </div>
         ) : (
@@ -1659,7 +1498,9 @@ export const DashboardPage: React.FC = () => {
                           {cat.label}
                           {habit.habit_type === "number"
                             ? ` · Daily goal · ${amount(habit.target_value, habit.unit)}`
-                            : " · Yes / No"}
+                            : habit.completed
+                              ? " · Completed"
+                              : " · Tap to complete"}
                         </div>
                       </div>
                     </div>
@@ -1685,6 +1526,7 @@ export const DashboardPage: React.FC = () => {
                             ? `${style.checkBtn} shadow-sm`
                             : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                         }`}
+                        aria-pressed={habit.completed}
                         aria-label={`Toggle ${habit.name}`}
                       >
                         <Check className="h-4 w-4" />
@@ -1716,7 +1558,7 @@ export const DashboardPage: React.FC = () => {
                   </div>
 
                   {habit.habit_type === "number" ? (
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
                       <div
                         className={`h-full rounded-full transition-[width] duration-300 ${style.bar}`}
                         style={{ width: `${progressPct}%` }}

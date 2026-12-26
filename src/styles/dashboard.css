@@ -1,0 +1,137 @@
+.hv-dashboard {
+  --text-secondary: #405264;
+  --text-muted: #506175;
+  --border-strong: #8999ae;
+  --ring-track: #dae4ef;
+  --dash-start: #f3f1ff;
+  --dash-end: #e4f9f7;
+  --focus: #1d4ed8;
+}
+.dark .hv-dashboard {
+  --text-secondary: #c2d1df;
+  --text-muted: #a8bdd0;
+  --border-strong: #63798e;
+  --ring-track: #324459;
+  --dash-start: #221e40;
+  --dash-end: #103538;
+  --focus: #93c5fd;
+}
+.hv-dashboard .tone-sun,
+.hv-dashboard [data-field="run_km"] {
+  --accent: #92400e;
+  --tint: #ffedd2;
+}
+.hv-dashboard .tone-moon,
+.hv-dashboard [data-field="steps"] {
+  --accent: #5935ad;
+  --tint: #ede8ff;
+}
+.hv-dashboard [data-field="walk_km"] {
+  --accent: #00644c;
+  --tint: #d7f8ed;
+}
+.hv-dashboard [data-field="cycle_km"] {
+  --accent: #075985;
+  --tint: #dff2ff;
+}
+.dark .hv-dashboard .tone-sun,
+.dark .hv-dashboard [data-field="run_km"] {
+  --accent: #ffd18a;
+  --tint: #412e1b;
+}
+.dark .hv-dashboard .tone-moon,
+.dark .hv-dashboard [data-field="steps"] {
+  --accent: #d4c4ff;
+  --tint: #312951;
+}
+.dark .hv-dashboard [data-field="walk_km"] {
+  --accent: #80efd0;
+  --tint: #103b35;
+}
+.dark .hv-dashboard [data-field="cycle_km"] {
+  --accent: #9fddff;
+  --tint: #12354d;
+}
+.hv-dashboard .dash-summary {
+  background: linear-gradient(117deg, var(--dash-start), var(--dash-end));
+}
+.hv-dashboard .dash-icon,
+.hv-dashboard .dash-time,
+.hv-dashboard .dash-bump {
+  background: var(--tint);
+  color: var(--accent);
+}
+.hv-dashboard .dash-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: 1rem;
+}
+.hv-dashboard .dash-adjust {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: var(--accent);
+  border-radius: 0.75rem;
+}
+.hv-dashboard :is(.dash-adjust, .dash-bump, .dash-time):hover:enabled {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.hv-dashboard :is(input, select, textarea) {
+  color: var(--text-primary);
+  caret-color: var(--focus);
+  font-variant-numeric: tabular-nums;
+}
+.hv-dashboard :is(input, textarea)::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.hv-dashboard :is(input, textarea).hv-input {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  font-size: 1rem;
+  font-weight: 650;
+}
+.hv-dashboard [data-field] .hv-input {
+  font-size: 1.25rem;
+}
+.hv-dashboard .hv-input[aria-invalid="true"] {
+  border-color: #e11d48;
+}
+.hv-dashboard button,
+.hv-dashboard a {
+  min-height: 44px;
+}
+.hv-dashboard button:is(.w-8, .w-9) {
+  min-width: 40px;
+}
+.hv-dashboard :is(input, textarea, select, button, a):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.hv-dashboard :is(button, input):disabled {
+  opacity: 1;
+  color: var(--text-muted);
+  background: var(--bg-surface-subtle);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.hv-dashboard .dash-bump:disabled {
+  border: 1px dashed var(--border-strong);
+}
+.hv-dashboard .dash-progress {
+  background: var(--accent);
+}
+.hv-dashboard .hv-card {
+  box-shadow: 0 4px 18px -12px #0e2d493d;
+}
+.hv-dashboard .hv-input:focus {
+  border-color: var(--focus);
+  box-shadow: none;
+}
+.hv-dashboard option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}

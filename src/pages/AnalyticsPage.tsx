@@ -254,16 +254,20 @@ function Report({ data }: { data: StatsResponse }) {
                 <button
                   className="hv-pill"
                   aria-pressed={!distance}
+                  aria-label="Steps"
+                  title="Steps"
                   onClick={() => setMetric("steps")}
                 >
-                  <Footprints size={16} /> Steps
+                  <Footprints size={16} aria-hidden="true" />
                 </button>
                 <button
                   className="hv-pill"
                   aria-pressed={distance}
+                  aria-label="Distance"
+                  title="Distance"
                   onClick={() => setMetric("distance")}
                 >
-                  <Route size={16} /> Distance
+                  <Route size={16} aria-hidden="true" />
                 </button>
               </div>
             )}
