@@ -30,6 +30,16 @@ Provide routes for initial owner setup, login, dashboard, habits, goals, analyti
 
 Use Today, Habits, Goals, Insights and Settings as the main destinations. Use a bottom bar on phones and tablets and a header menu where it fits on desktops. Support keyboard navigation, visible focus, accessible dialog names, Escape to cancel and focus restoration after closing dialogs.
 
+Installable web app
+
+Add an Install app button on Today. Keep the browser’s native installation banner available. Capture beforeinstallprompt without cancelling it. Call prompt() only on a user click, consume each event once and discard stale events after dismissal or installation. Hide the button after installation and in standalone mode. When native prompting is unavailable, offer clear browser menu instructions, including Safari’s Share → Add to Home Screen, or a bookmark fallback.
+
+Provide a web manifest with a stable ID, root scope and start URL, standalone display, theme and background colors, name and description. Design a crisp shield and checkmark icon. Supply separate standard and maskable PNGs at 192 and 512 pixels with mask-safe padding. Include a 180-pixel Apple touch icon, small PNGs, SVG and multi-size ICO favicon. Link the icons, manifest, theme color and meta description in index.html. Serve the manifest with its correct MIME type and restrict workers and manifests to the same origin.
+
+Register the production service worker only in a secure context after sign-in. Cache only a self-contained, generic offline page. For same-origin GET document navigations without a query on /, /goals, /habits, /analytics and /settings, use the network and show the offline page only on network failure. Pass HTTP errors through. Bypass all other requests, including setup, login, API, session, tokens, exports and writes. Never store private responses or replay writes. Remove only obsolete HabitVault offline caches.
+
+If a connection drops while editing, keep the current form mounted and show a dismissible offline notice. Preserve unsaved edits. Provide a Try again link on the offline page. Explain that the first online visit must finish worker installation before offline fallback works.
+
 ## E. First run
 
 Keep the service private until setup is complete. Collect username, email, password and confirmation. Require a 3–30 character username using letters, numbers, dots, underscores and hyphens. Validate email and require 12–128 password characters with upper and lower case letters and a number. Never log credentials. Create exactly one owner using an application lock, a second check after asynchronous reads and database enforcement. On a failed automatic sign-in, take the owner to login without creating another account.
@@ -52,7 +62,7 @@ Always show units. Use 12.5K steps for 12,500 steps and 3.25 km for a short walk
 
 ## H. Calendar and time
 
-Use Asia/Kolkata for all calendar days, today, streaks and report boundaries. Store dates as YYYY-MM-DD and times as HH:mm. Build a Tailwind calendar dialog with month, year, weekday headings, valid days, today shortcut, selected state and cancel. Include previous and next day controls. Restrict dates to real dates in 2020–2100. Use a 12-hour picker with hour 1–12, minute 00–59 and AM/PM. Verify noon, midnight and cancellation. Include current IST shortcuts for actual wake and sleep logs.
+Read a validated IANA timezone from TZ, defaulting to UTC. Expose the effective timezone to the client and use it for today, streaks, report boundaries, exports and time shortcuts. Display the chosen zone. Do not rely on the container clock alone. Store dates as YYYY-MM-DD and times as HH:mm. Build a Tailwind calendar dialog with month, year, weekday headings, valid days, today shortcut, selected state and cancel. Include previous and next day controls. Restrict dates to real dates in 2020–2100. Use a 12-hour picker with hour 1–12, minute 00–59 and AM/PM. Verify noon, midnight and cancellation. Include current local time shortcuts for actual wake and sleep logs.
 
 Use one calendar timezone consistently on client and server. Document how another installation can choose its own timezone. Use calendar-day arithmetic so a date never shifts when viewed from another device.
 
@@ -89,6 +99,16 @@ Disable Previous on the first page and Next on the last. Use native disabled sta
 Offer 7, 14, 30 and 90 days ending on the chosen date. Include a full series with empty days, step totals, goal days, distance split by enabled sports, streaks and habit completion. Make chart values available by keyboard and touch. Avoid divide-by-zero and distinguish missing data from a failed request. Show the date range and units. Daily, rolling and range totals must agree for the same dates.
 
 Show daily averages over all calendar days in the range, including empty days. Keep the rolling seven days ending on the selected date separate from the selected report period. Label all distances in km and all step values in steps. Let users select a day and see its exact values. Keep chart highlights, labels and previous/next day controls in sync. Include a 30-day routine strip, wake and bedtime streaks over up to 180 days and custom habit completion bars. Explain the denominator used for each rate. Provide an empty state and a separate retry state. No all-time history page is needed.
+
+Day by day
+
+Show one metric at a time with Steps and Distance tabs. Hide Distance in steps-only mode. Show up to seven dated rows with horizontal bars and exact values. Use a consistent scale across the selected range. Mark completed step goals with a check and accessible text. Include earlier and later date controls for longer ranges. Disable unavailable directions and handle a partial first week.
+
+Selecting a row updates the date, exact steps, remaining steps, distance by enabled sport and habit cards together. Use the selected date’s daily records. Ignore late responses from earlier selections. Show loading and retry states instead of presenting unavailable data as zero.
+
+Habit progress
+
+For numeric habits, display the day’s logged amount, target, unit, percentage and amount remaining. For example, 1 of 3 L is 33% with 2 L remaining. Stretching for 9 of 15 minutes is 60% with 6 minutes remaining. Cap the bar at 100% and keep the actual amount visible. Show a simple check-in status for yes/no habits. Separately show goal days and the range total for measurable habits. A partially completed day can show 33% while the seven-day count remains 0 of 7. Never divide a multi-day total by a single-day goal.
 
 ## O. Settings
 
@@ -182,6 +202,12 @@ Document these permission steps in plain language
 
 For Docker, keep the runtime filesystem read-only except for persistent data and a small temporary filesystem. Drop capabilities, prevent privilege escalation, limit processes, rotate logs and use an init process. Start with a 256 MB runtime memory budget and measure under load. Give builds a separate memory budget. Include a restart policy and an internal health check using the actual configured port. Document build, startup, status, safe upgrades, rollback, recovery and a tested restore procedure. Explain that a health check reports status and does not by itself restart a container.
 
+Portable Compose defaults
+
+Use ./data:/data with DATABASE_PATH=/data/habitvault.db. Allow installers to choose another storage location without changing application code. Use configurable PUID and PGID with 1000 as fallback for each. Verify the actual mapped identity before granting permissions. Before changing mounts, stop the service, back up the original storage and confirm the new mount contains the expected database.
+
+For Linux host networking, use HOST=127.0.0.1, configurable PORT defaulting to 4822 and no published ports. Default TRUST_PROXY to false and FORCE_HTTPS to true. Explain the explicit local HTTP exception. Use an init process, restart unless stopped, a 64-process limit, a 16 MB temporary filesystem and two rotating 5 MB logs. Use the runtime PORT for the internal GET /api/health check. Include curl verification and the expected HTTP 200 JSON response {"status":"ok"}. Keep proxy, service and health-check ports aligned.
+
 ## X. Verification
 
 Run type checking, a clean production build and automated validation tests. Test a temporary fresh database and a second database populated with synthetic test data. Verify all eight masks, decimal precision, steps only, saved targets, discard, network failure and retry, date boundaries, noon and midnight. Test keyboard and touch at 320, 375, 768 and 1280 px. Confirm dashboard and analytics agree. Use synthetic data only. Run a production dependency audit. Report the actual commands, results and anything untested.
@@ -190,9 +216,11 @@ Also test 5, 6, 10 and 11 items, both disabled arrows, repeated taps, removing t
 
 Use isolated local tests with synthetic records for setup races, session expiry, logout, owner isolation, CSRF rejection, invalid payloads, throttling, export redaction, data persistence and permission errors. Never test against a live personal installation.
 
+Test install acceptance and dismissal, manual install help, offline reload, reconnect, unsaved edits and private-request bypass. Inspect cache contents. Verify both habit examples, steps-only mode, all reporting ranges, rapid date changes, the first and last week, a non-default port, mapped storage permissions, timezone boundaries and persistence after a restart. Identify which checks used simulations and which ran on real devices.
+
 ## Y. Documentation and continuous integration
 
-Add a GitHub Actions workflow for every push and pull request. Use the latest compatible stable actions, Node.js 24 and current stable pnpm. Give the workflow only read access to repository contents. Install with the frozen lockfile, run tests and type checks, then build both client and server. Never deploy or publish from this workflow. Keep release history in CHANGELOG.md only. Save this reusable prompt in prompt/prompt.md.
+Add a GitHub Actions workflow for every push and pull request. Use the latest compatible stable actions, a supported Node.js LTS release and current stable pnpm. Give the workflow only read access to repository contents. Install with the frozen lockfile, run tests and type checks, then build both client and server. Never deploy or publish from this workflow. Keep release history in CHANGELOG.md only. Save this reusable prompt in prompt/prompt.md.
 
 
 Write README.md, SECURITY.md, POLICY.md, CHANGELOG.md, .env.example and a concise deployment checklist. Include API definitions, expected error handling, database migration behavior, known limits and restore steps. Explain which features depend on the host, HTTPS and proxy settings. Avoid unsupported claims about security or uptime.
