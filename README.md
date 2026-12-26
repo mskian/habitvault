@@ -4,7 +4,7 @@
 
 HabitVault is a single-owner web app. Open it on your phone or computer, record what you did and see how your habits change over time. Each installation has its own account and SQLite database.
 
-[Quick start](#quick-start) · [Docker](#docker-on-linux) · [Operations](#operations) · [API](#api-reference) · [Privacy](POLICY.md) · [Security](SECURITY.md) · [Build prompt](prompt/prompt.md)
+[Quick start](#quick-start) · [Docker](#docker-on-linux) · [Operations](#operations) · [API](#api-reference) · [Privacy](POLICY.md) · [Security](SECURITY.md) · [Build prompt](prompt/prompt.md) . [How it works?](FLOW.md)
 
 ## A day with HabitVault
 
