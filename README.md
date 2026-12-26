@@ -7,7 +7,7 @@
 <h1 align="center">HabitVault</h1>
 
 <p align="center">
-  A private, self-hosted habit and fitness tracker.
+  A private, self-hosted habit and goals tracker.
 </p>
 
 **Track daily routines, activity and personal goals on a server you control.**
