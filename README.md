@@ -1,5 +1,15 @@
 # HabitVault
 
+<p align="center">
+  <img src="./public/icons/icon-192.png" alt="HabitVault Logo" width="120" height="120">
+</p>
+
+<h1 align="center">HabitVault</h1>
+
+<p align="center">
+  A private, self-hosted habit and fitness tracker.
+</p>
+
 **Track daily routines, activity and personal goals on a server you control.**
 
 HabitVault is a single-owner web app. Open it on your phone or computer, record what you did and see how your habits change over time. Each installation has its own account and SQLite database.
