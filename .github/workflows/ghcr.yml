@@ -2,16 +2,15 @@ name: Publish HabitVault to GHCR
 
 on:
   push:
-    branches: [main]
-    tags: ['v*.*.*']
-  workflow_dispatch:
+    tags:
+      - "v*"
 
 permissions:
   contents: read
 
 concurrency:
   group: ghcr-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify:
