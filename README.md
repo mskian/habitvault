@@ -12,11 +12,11 @@
 
 **Track daily routines, activity and personal goals on a server you control.**
 
-[![HabitVault CI](https://github.com/mskian/habitvault/actions/workflows/ci.yml/badge.svg)](https://github.com/mskian/habitvault/actions/workflows/ci.yml)  
+[![HabitVault CI](https://github.com/mskian/habitvault/actions/workflows/ci.yml/badge.svg)](https://github.com/mskian/habitvault/actions/workflows/ci.yml) [![Publish HabitVault to GHCR](https://github.com/mskian/habitvault/actions/workflows/ghcr.yml/badge.svg)](https://github.com/mskian/habitvault/actions/workflows/ghcr.yml)  
 
 HabitVault is a single-owner web app. Open it on your phone or computer, record what you did and see how your habits change over time. Each installation has its own account and SQLite database.
 
-[Quick start](#quick-start) · [Docker](#docker-on-linux) · [Operations](#operations) · [API](#api-reference) · [Privacy](POLICY.md) · [Security](SECURITY.md) · [Build prompt](prompt/prompt.md) . [How it works?](FLOW.md)
+[Quick start](#quick-start) · [Docker](#docker-on-linux) · [Operations](#operations) · [API](#api-reference) · [Privacy](POLICY.md) · [Security](SECURITY.md) · [Build prompt](prompt/prompt.md) . [How it works?](FLOW.md) . [Install via ghcrio (recommended)](#install-via-ghcrio-recommended)
 
 ## A day with HabitVault
 
@@ -105,6 +105,136 @@ Replace USER and SERVER with your SSH details. Keep that terminal open and use t
 Keep the backend private. Forward your own HTTPS origin to the loopback service using a trusted reverse proxy or tunnel. Set both URL variables to the exact public origin, including the scheme and any nonstandard port. Set `FORCE_HTTPS=true`. Enable `TRUST_PROXY=true` only when the proxy overwrites client-supplied forwarding headers and direct access is restricted. Forward the original host and protocol. Disable caching of private responses.
 
 Apply the new environment with `docker compose up -d --force-recreate`. Verify sign-in, saving and sign-out over HTTPS. A restart alone does not load a changed environment file.
+
+---
+
+## install via ghcr.io (Recommended)
+
+- Navigate to your project
+
+```sh
+sudo mkdir -p /var/www/habitvault
+cd /var/www/habitvault
+```
+
+- Download the deployment files after pushing them to GitHub
+
+```sh
+BASE="https://raw.githubusercontent.com/mskian/habitvault/main/ghcr"
+
+curl -fsSLO "$BASE/docker-compose.ghcr.yml"
+curl -fsSLO "$BASE/hv-ghcr"
+curl -fsSLO "$BASE/.env.ghcr.example"
+
+chmod +x hv-ghcr
+```
+
+- Configure environment
+
+```sh
+cd /var/www/habitvault/ghcr
+bash hv-ghcr init
+nano .env.ghcr
+```
+
+- Configure these values:
+
+```sh
+HV_IMAGE=ghcr.io/mskian/habitvault:latest
+HV_DATA_DIR=/var/www/habitvault/data
+
+PUID=1000
+PGID=1000
+
+PORT=4822
+TZ=Asia/Kolkata
+
+APP_ORIGIN=https://your-domain.com
+
+BETTER_AUTH_SECRET=YOUR_EXISTING_SECRET
+CSRF_SECRET=YOUR_EXISTING_CSRF_SECRET
+
+TRUST_PROXY=true
+FORCE_HTTPS=true
+```
+
+- update permission
+
+```sh
+chmod 600 .env.ghcr
+```
+
+- create database data folder
+
+
+```sh
+sudo install -d -o 1000 -g 1000 -m 0700 /var/www/habitvault/data
+```
+
+- Update permissions
+
+
+```sh
+sudo chown -R 1000:1000 /var/www/habitvault/data
+sudo chmod 700 /var/www/habitvault/data
+```
+
+- Start HabitVault
+
+```sh
+bash hv-ghcr pull
+bash hv-ghcr up -d
+bash hv-ghcr health
+```
+
+- Future updates
+
+Whenever you publish a new Docker image
+
+```sh
+cd /var/www/habitvault/ghcr
+
+bash hv-ghcr backup &&
+bash hv-ghcr pull &&
+bash hv-ghcr up -d --no-build --wait --wait-timeout 120 &&
+bash hv-ghcr health
+```
+
+- Monitor RAM usage
+
+```sh
+docker stats --no-stream "$(bash hv-ghcr ps -q habitvault)"
+```
+
+- Full CLI Comamands
+
+| Action | Command |
+|---|---|
+| Start | `bash hv-ghcr start` |
+| Stop | `bash hv-ghcr stop` |
+| Restart | `bash hv-ghcr restart` |
+| Status | `bash hv-ghcr ps` |
+| Health | `bash hv-ghcr health` |
+| Live logs | `bash hv-ghcr logs -f` |
+| Last 100 logs | `bash hv-ghcr logs --tail=100` |
+| Password reset | `bash hv-ghcr reset-password` |
+| Database backup | `bash hv-ghcr backup` |
+| Pull latest image | `bash hv-ghcr pull` |
+| Remove container | `bash hv-ghcr down` |
+
+- Create a backup
+
+```sh
+umask 077
+mkdir -p "$HOME/habitvault-backups"
+
+BACKUP="$HOME/habitvault-backups/habitvault-$(date +%F-%H%M%S).tar.gz"
+
+sudo tar -C /var/www/habitvault/data -czf - . > "$BACKUP"
+
+tar -tzf "$BACKUP"
+```
+---
 
 ### Standalone Docker alternative
 
