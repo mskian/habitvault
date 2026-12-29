@@ -1,0 +1,49 @@
+services:
+  habitvault:
+    image: "${HV_IMAGE:-ghcr.io/mskian/habitvault:latest}"
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    network_mode: host
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 127.0.0.1
+      PORT: "${PORT:-4822}"
+      TZ: "${TZ:-Asia/Kolkata}"
+      DATABASE_PATH: /data/habitvault.db
+      APP_ORIGIN: "${APP_ORIGIN:?Set APP_ORIGIN in .env.ghcr}"
+      BETTER_AUTH_URL: "${APP_ORIGIN:?Set APP_ORIGIN in .env.ghcr}"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Set a random BETTER_AUTH_SECRET}"
+      CSRF_SECRET: "${CSRF_SECRET:-}"
+      TRUST_PROXY: "${TRUST_PROXY:-false}"
+      FORCE_HTTPS: "${FORCE_HTTPS:-true}"
+    volumes:
+      - type: bind
+        source: "${HV_DATA_DIR:-./data}"
+        target: /data
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,nodev,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 256m
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:' + process.env.PORT + '/api/health', {signal: AbortSignal.timeout(4000)}).then(async r => process.exit(r.ok && (await r.json()).status === 'ok' ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

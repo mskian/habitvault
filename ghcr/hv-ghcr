@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+compose() {
+  docker compose --project-name habitvault-ghcr --env-file .env.ghcr -f docker-compose.ghcr.yml "$@"
+}
+case "${1:-}" in
+  init)
+    set -C
+    auth=$(openssl rand -hex 32)
+    csrf=$(openssl rand -hex 32)
+    sed -e "s/^BETTER_AUTH_SECRET=.*/BETTER_AUTH_SECRET=$auth/" -e "s/^CSRF_SECRET=.*/CSRF_SECRET=$csrf/" .env.ghcr.example > .env.ghcr
+    chmod 600 .env.ghcr
+    ;;
+  backup)
+    cid=$(compose ps -q habitvault)
+    [[ -n "$cid" ]] || { echo "Start HabitVault before using backup." >&2; exit 1; }
+    src=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Source}}{{end}}{{end}}' "$cid")
+    [[ -n "$src" && "$src" != / ]] || exit 1
+    dest="${HV_BACKUP_DIR:-$HOME/habitvault-backups}"
+    mkdir -p "$dest"
+    dest=$(realpath "$dest")
+    [[ "$dest/" != "$src/"* ]] || { echo "Choose storage outside the data mount." >&2; exit 1; }
+    archive="$dest/habitvault-$(date -u +%Y%m%dT%H%M%SZ)-$$.tar.gz"
+    image=$(docker inspect -f '{{.Image}}' "$cid")
+    docker image inspect -f '{{json .RepoDigests}}' "$image" > "$archive.image"
+    if [[ -r "$src/habitvault.db" && -x "$src" ]]; then
+      reader=()
+    else
+      sudo -v
+      reader=(sudo)
+    fi
+    "${reader[@]}" test -s "$src/habitvault.db"
+    compose stop habitvault
+    trap 'compose start habitvault' EXIT
+    "${reader[@]}" tar -C "$src" -czf - . > "$archive.partial"
+    tar -tzf "$archive.partial" > /dev/null
+    tar -tzf "$archive.partial" ./habitvault.db > /dev/null
+    mv "$archive.partial" "$archive"
+    sha256sum "$archive" > "$archive.sha256"
+    printf 'Backup saved to %s\n' "$archive"
+    ;;
+  reset-password) compose exec habitvault node dist/server/cli/reset-password.js ;;
+  health) compose exec -T habitvault node -e 'fetch("http://127.0.0.1:"+process.env.PORT+"/api/health",{signal:AbortSignal.timeout(5000)}).then(async r=>{const info=await r.json();console.log(info);if(!r.ok||info.status!=="ok")process.exitCode=1}).catch(()=>process.exit(1))' ;;
+  "") echo 'Usage: bash hv-ghcr init | backup | health | reset-password | COMPOSE_COMMAND' ;;
+  *) compose "$@" ;;
+esac
